@@ -10,6 +10,8 @@ Documentación detallada de los talleres prácticos desarrollados para la asigna
 | :--- | :--- |
 | [TAM_TALLER1_CLASE.ipynb](./TAM_TALLER1_CLASE.ipynb) | Covarianza, correlación de Pearson y métodos de kernel (lineal y gaussiano RBF) sobre MNIST. |
 | [TAM_TALLER2_CLASE.ipynb](./TAM_TALLER2_CLASE.ipynb) | Regresión polinomial con ruido AWGN y comparación entre estimadores OLS, Ridge, ML y MAP. |
+| [TAM_Taller_Alternativo.pdf](./TAM_Taller_Alternativo.pdf) | Documento teórico con demostraciones matemáticas y cálculos analíticos del Taller Alternativo (perceptrón, $k$-NN y métricas de clasificación). |
+| [Taller_Alternativo.ipynb](./Taller_Alternativo.ipynb) | Implementación práctica del Taller Alternativo: frontera de decisión del perceptrón, $k$-NN sobre `make_moons` y evaluación de clasificación binaria. |
 
 ---
 
@@ -137,3 +139,53 @@ P_s = \frac{1}{N}\sum_{i=1}^{N} y_i^2, \qquad P_n = \frac{P_s}{10^{\mathrm{SNR}_
 - **Sobreajuste en OLS / ML:** al emplear un polinomio de grado elevado sin regularización ($`\lambda = 0`$), el modelo se ajusta a las fluctuaciones del ruido en lugar de la tendencia armónica subyacente, produciendo pesos de magnitud elevada y oscilaciones pronunciadas en los extremos del dominio.
 - **Estabilidad de Ridge / MAP:** la penalización cuadrática ($`\lambda = 0.1`$) restringe la norma de los coeficientes y estabiliza la inversión matricial, generando curvas más suaves que filtran las perturbaciones de alta frecuencia del ruido.
 - **Equivalencia entre paradigmas:** se verifica de forma teórica y numérica la equivalencia $`\mathrm{OLS} \equiv \mathrm{ML}`$ bajo ruido gaussiano y $`\mathrm{Ridge} \equiv \mathrm{MAP}`$ bajo un *prior* gaussiano de media cero sobre los pesos.
+
+---
+
+## 3. Taller Alternativo: Clasificación Supervisada, Vecinos Cercanos y Métricas de Evaluación
+
+Archivos asociados: [TAM_Taller_Alternativo.pdf](./TAM_Taller_Alternativo.pdf) y [Taller_Alternativo.ipynb](./Taller_Alternativo.ipynb)
+
+### Punto 1: Clasificación lineal y algoritmo del perceptrón
+
+- Cálculo analítico y visualización de la frontera de decisión lineal para clasificación binaria:
+
+```math
+\mathbf{w}^{\top}\mathbf{x} + b = 0
+```
+
+- Demostración matemática y verificación numérica paso a paso de la regla de actualización del perceptrón ante una muestra mal clasificada ($`(\mathbf{x}_i, y_i)`$):
+
+```math
+\mathbf{w}_{\text{nuevo}} = \mathbf{w} + \eta y_i \mathbf{x}_i, \qquad b_{\text{nuevo}} = b + \eta y_i
+```
+
+- Prueba de que el margen funcional de la muestra mal clasificada incrementa estrictamente tras la actualización:
+
+```math
+m_{i,\text{nuevo}} = m_i + \eta\left(\lVert \mathbf{x}_i \rVert_2^2 + 1\right) > m_i
+```
+
+### Punto 2: Clasificación por los k vecinos más cercanos (k-NN)
+
+- Cálculo manual de distancias euclidianas y clasificación por votación mayoritaria para distintos tamaños de vecindad ($k = 1$ y $k = 3$).
+- Evaluación experimental sobre el conjunto sintético no lineal `make_moons` ($300$ muestras, `noise=0.20`, partición estratificada 70/30) para $`k \in \{1, 5, 15\}`$, visualizando las regiones de decisión y analizando el compromiso sesgo-varianza:
+
+| Vecinos ($k$) | Accuracy (Entrenamiento) | Accuracy (Prueba) | Comportamiento observado |
+| :---: | :---: | :---: | :--- |
+| `1` | `1.0000` | `0.9333` | Sobreajuste (*overfitting*) y frontera altamente irregular. |
+| `5` | `0.9571` | `0.9556` | Suavizado adecuado y mejor desempeño de generalización. |
+| `15` | `0.9571` | `0.9333` | Mayor suavizado con tendencia al subajuste (*underfitting*) al incrementar $k$. |
+
+### Punto 3: Evaluación de un clasificador binario
+
+- Construcción manual y verificación en `scikit-learn` de la **Matriz de Confusión** ($`\mathrm{TN} = 3`$, $`\mathrm{FP} = 1`$, $`\mathrm{FN} = 2`$, $`\mathrm{TP} = 4`$) sobre un conjunto binario de 10 observaciones:
+
+| Métrica | Valor |
+| :--- | :---: |
+| Accuracy | `70.00 %` (`0.7000`) |
+| Precision | `80.00 %` (`0.8000`) |
+| Recall (Sensibilidad) | `66.67 %` (`0.6667`) |
+| $F_1$-score | `72.73 %` (`0.7273`) |
+
+- **Análisis crítico:** se examinan escenarios en los que la exactitud (*Accuracy*) resulta insuficiente o engañosa, en particular en conjuntos de datos altamente desbalanceados y en problemas con costos de error asimétricos entre falsos positivos y falsos negativos.
