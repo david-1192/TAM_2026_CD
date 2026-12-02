@@ -25,7 +25,7 @@ TAM_2026/
 
 - [01_TALLERES/](./01_TALLERES/) — Talleres prácticos sobre estadísticas matriciales, métodos de kernel, regresión polinomial, regularización y clasificación supervisada (perceptrón, $k$-NN y métricas de evaluación). Consultar [01_TALLERES/README.md](./01_TALLERES/README.md) para los detalles metodológicos y matemáticos.
 - [02_PARCIALES/](./02_PARCIALES/) — Evaluaciones parciales que integran demostraciones teóricas en PDF y validaciones numéricas en notebooks sobre estimadores, RKHS, MMD y alineamiento de kernels. Consultar [02_PARCIALES/README.md](./02_PARCIALES/README.md).
-- [03_TRABAJO-CLASES/](./03_TRABAJO-CLASES/) — Laboratorios y talleres en clase enfocados en la comparación entre redes neuronales densas y convolucionales, regresión con redes neuronales y predicción de series temporales (DNN, RNN, LSTM y GRU). Consultar [03_TRABAJO-CLASES/README.md](./03_TRABAJO-CLASES/README.md).
+- [03_TRABAJO-CLASES/](./03_TRABAJO-CLASES/) — Laboratorios y talleres en clase enfocados en la comparación entre redes neuronales densas y convolucionales, regresión con redes neuronales, predicción de series temporales (DNN, RNN, LSTM y GRU) y un agente de IA especializado en el RETIE con arquitectura RAG y arnés de control ([04_AGENTE_RETIE/](./03_TRABAJO-CLASES/04_AGENTE_RETIE/)). Consultar [03_TRABAJO-CLASES/README.md](./03_TRABAJO-CLASES/README.md) para los detalles de cada trabajo.
 - [04_PROYECTO_FINAL/](./04_PROYECTO_FINAL/) — Directorio destinado al futuro desarrollo y documentación del proyecto final del curso. Ver [04_PROYECTO_FINAL/README.md](./04_PROYECTO_FINAL/README.md).
 
 ---

@@ -11,6 +11,7 @@ Documentación detallada de los laboratorios prácticos, talleres en clase y exp
 | [RED_DENSA_CONVOLUCIONAL.ipynb](./RED_DENSA_CONVOLUCIONAL.ipynb) | Taller comparativo entre una Red Neuronal Densa (MLP) y una Red Neuronal Convolucional (CNN) sobre MNIST, incluyendo inferencia con imágenes externas. |
 | [REGRESION.ipynb](./REGRESION.ipynb) | Introducción práctica a la regresión con redes neuronales en TensorFlow / Keras sobre una función lineal y una señal cosenoidal. |
 | [PREDICCION_SERIES_TEMPORALES.ipynb](./PREDICCION_SERIES_TEMPORALES.ipynb) | Comparación de arquitecturas DNN, RNN, LSTM y GRU para predicción directa y recursiva de series temporales sintéticas (determinista y estocástica) frente a persistencia. |
+| [04_AGENTE_RETIE/](./04_AGENTE_RETIE/) | Agente de IA especializado en el RETIE (Libro 1, Resolución 40117 de 2024) con arquitectura RAG (`Ollama`, `qwen2.5:3b`, `nomic-embed-text`, `ChromaDB`) y arnés de control extractivo. |
 
 ---
 
@@ -169,3 +170,11 @@ y(t) = 0.5t + \sin(4\pi t) + 0.5\cos(10\pi t) + \eta(t), \qquad \eta(t) \sim \ma
 - **Señal determinista:** las cuatro arquitecturas superaron ampliamente a la persistencia en ambas estrategias; **LSTM** obtuvo el menor MSE en predicción directa (`0.000022`, mejora del `99.81 %`) y **DNN** logró el menor MSE en predicción recursiva (`0.000042`, mejora del `99.64 %`).
 - **Señal con tendencia, estacionalidad y ruido:** la predicción directa superó consistentemente a la recursiva en todas las arquitecturas. **DNN** alcanzó la mayor reducción de MSE en modo directo (`33.41 %`, `MSE = 0.074823`), mientras que **LSTM** fue la única arquitectura que superó a la persistencia en predicción recursiva (`6.73 %`, `MSE = 0.104799`).
 - **Propagación del error y ruido:** reutilizar predicciones como entradas en modo recursivo amplifica el error a lo largo del horizonte, y el ruido independiente ($`\sigma^2 = 0.04`$) acota la capacidad predictiva alcanzable sobre observaciones futuras.
+
+---
+
+## 4. Agente Especializado en RETIE (RAG + Arnés de Control)
+
+Directorio asociado: [04_AGENTE_RETIE/](./04_AGENTE_RETIE/) · Cuaderno: [Agente_RETIE_Colab.ipynb](./04_AGENTE_RETIE/Agente_RETIE_Colab.ipynb).
+
+Implementa un agente de consulta normativa restringido al **Libro 1 del RETIE (Resolución 40117 de 2024)** mediante recuperación semántica en `ChromaDB` (similitud coseno, `Top-K = 4`, embeddings `nomic-embed-text`) y un arnés de control extractivo apoyado en `qwen2.5:3b` vía `Ollama`, con verificación literal, citación de páginas y abstención ante consultas fuera de alcance. Para la arquitectura, resultados experimentales y limitaciones detalladas, consultar [04_AGENTE_RETIE/README.md](./04_AGENTE_RETIE/README.md).
