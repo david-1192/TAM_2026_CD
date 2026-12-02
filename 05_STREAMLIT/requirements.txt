@@ -1,0 +1,10 @@
+# Dependencias verificadas en 05_STREAMLIT/.venv (Python 3.12, inferencia en CPU)
+streamlit==1.68.0
+tensorflow-cpu==2.21.0
+keras==3.13.2
+altair==6.3.0
+numpy==2.5.5
+pandas==3.1.2
+pillow==13.0.0
+pypdf==7.2.0
+chromadb==1.5.9

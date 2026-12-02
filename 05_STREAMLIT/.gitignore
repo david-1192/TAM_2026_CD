@@ -1,0 +1,37 @@
+# Entornos virtuales
+.venv/
+venv/
+env/
+
+# Caché y artefactos de Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secretos, credenciales y variables de entorno
+.streamlit/secrets.toml
+.env
+.env.*
+*.pem
+*.key
+credentials*.json
+
+# Paquetes comprimidos de modelos exportados
+TAM_MODELOS_CLASIFICACION.zip
+*.zip
+
+# Permitir versionar las tablas pequeñas de métricas reales de TAM Lab (override de *.csv en raíz)
+!results/*.csv
+
+# Archivos temporales y de sistema
+*.tmp
+*.log
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+.ipynb_checkpoints/
