@@ -9,6 +9,8 @@ Documentación detallada de los laboratorios prácticos, talleres en clase y exp
 | Archivo | Descripción |
 | :--- | :--- |
 | [RED_DENSA_CONVOLUCIONAL.ipynb](./RED_DENSA_CONVOLUCIONAL.ipynb) | Taller comparativo entre una Red Neuronal Densa (MLP) y una Red Neuronal Convolucional (CNN) sobre MNIST, incluyendo inferencia con imágenes externas. |
+| [REGRESION.ipynb](./REGRESION.ipynb) | Introducción práctica a la regresión con redes neuronales en TensorFlow / Keras sobre una función lineal y una señal cosenoidal. |
+| [PREDICCION_SERIES_TEMPORALES.ipynb](./PREDICCION_SERIES_TEMPORALES.ipynb) | Comparación de arquitecturas DNN, RNN, LSTM y GRU para predicción directa y recursiva de series temporales sintéticas (determinista y estocástica) frente a persistencia. |
 
 ---
 
@@ -65,3 +67,105 @@ El notebook implementa la función automatizada `predecir_imagen_externa` para e
 2. Detección automática de fondo claro (media $> 127$) e inversión fotométrica (`ImageOps.invert`) para igualar la polaridad de MNIST (trazo claro sobre fondo oscuro).
 3. Filtrado de ruido de fondo por umbralización suave (`< 0.2 -> 0.0`) y realce de contraste (`x1.3` con recorte en $[0, 1]$).
 4. Visualización comparativa de la imagen original frente a la preprocesada junto con la distribución de probabilidades (`Softmax`) predicha por ambas arquitecturas.
+
+---
+
+## 2. Regresión con Redes Neuronales (Lineal y No Lineal)
+
+Archivo asociado: [REGRESION.ipynb](./REGRESION.ipynb).
+
+### Objetivo
+
+Implementar y entrenar modelos de regresión mediante la API funcional de **TensorFlow / Keras** sobre señales sintéticas unidimensionales, contrastando el ajuste de una relación lineal con una neurona única frente a la aproximación de una señal periódica no lineal mediante una red neuronal densa multicapa (MLP).
+
+### Metodología y modelos implementados
+
+Ambos experimentos emplean partición aleatoria 80 % entrenamiento / 20 % prueba (`train_test_split` con `random_state=42`), optimizador `Adam`, función de pérdida error cuadrático medio (`mse`), métrica error absoluto medio (`mae`) y `batch_size = 32`.
+
+1. **Regresión lineal:**
+   - **Señal generada:** $`y = 3x + 1`$ evaluada en $`x \in [-10, 10)`$ con paso $0.01$ ($2\,000$ muestras: $1\,600$ de entrenamiento y $400$ de prueba).
+   - **Arquitectura (`2` parámetros entrenables):** `Input(shape=(1,))` $\to$ `Dense(1)`.
+   - **Entrenamiento:** `100` épocas.
+
+2. **Regresión no lineal (señal coseno):**
+   - **Señal generada:**
+
+```math
+y(x) = \cos(2\pi f x), \qquad f = 2\text{ Hz}, \quad f_s = 1\,000\text{ Hz}, \quad x \in [-2, 2)
+```
+
+   - **Partición:** $4\,000$ muestras totales ($3\,200$ de entrenamiento y $800$ de prueba), con visualización independiente de ambos subconjuntos ordenados temporalmente.
+   - **Arquitectura (`8 513` parámetros entrenables):** `Input(shape=(1,))` $\to$ `Dense(64, activation='selu')` $\to$ `Dense(64, activation='selu')` $\to$ `Dense(64, activation='selu')` $\to$ `Dense(1)`.
+   - **Entrenamiento:** `300` épocas.
+
+### Principales resultados registrados
+
+| Experimento | Parámetros | Épocas | Loss inicial (`mse`) | Loss final (`mse`) | MAE final |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Regresión lineal ($`y = 3x + 1`$) | `2` | `100` | `607.3676` | `12.3233` | `3.0229` |
+| Señal coseno ($`f = 2\text{ Hz}`$) | `8 513` | `300` | `0.5250` | `0.0495` | `0.1566` |
+
+- En ambos experimentos el cuaderno incluye la visualización comparativa entre los valores reales del conjunto de prueba (`y_test` / `y_test_cos`) y las predicciones generadas por el modelo entrenado.
+
+---
+
+## 3. Predicción de Series Temporales mediante Redes Neuronales (DNN, RNN, LSTM y GRU)
+
+Archivo asociado: [PREDICCION_SERIES_TEMPORALES.ipynb](./PREDICCION_SERIES_TEMPORALES.ipynb).
+
+### Objetivo
+
+Comparar las arquitecturas **DNN**, **RNN** (`SimpleRNN`), **LSTM** y **GRU** en la predicción de series temporales deterministas y estocásticas mediante ventanas deslizantes, analizando su capacidad de generalización y la propagación del error bajo estrategias de predicción **directa multihorizonte** y **recursiva**, tomando el predictor de **Persistencia** como referencia.
+
+### Metodología y preparación de datos
+
+- **Ventaneo deslizante:** frecuencia de muestreo $`f_s = 1\,000\text{ Hz}`$, ventana de entrada de $w = 100$ muestras ($100\text{ ms}$), horizonte de salida de $p = 20$ muestras ($20\text{ ms}$) y desplazamiento `step = 5` muestras (`SEED = 42`).
+- **Partición cronológica (70 % / 15 % / 15 %):** realizada antes de construir las ventanas para impedir fuga de información entre segmentos, resultando en `537` ventanas de entrenamiento, `97` de validación y `97` de prueba en cada experimento.
+- **Normalización y escala de evaluación:** `StandardScaler` ajustado únicamente sobre el segmento de entrenamiento; las métricas (`MSE`, `RMSE` y `MAE`) se calculan en la escala original tras invertir la normalización.
+- **Estrategias de predicción:**
+  - **Directa multihorizonte:** estima simultáneamente las $20$ muestras futuras en una sola inferencia.
+  - **Recursiva:** toma únicamente la primera predicción del modelo y la reincorpora a la ventana deslizante durante $20$ pasos consecutivos.
+  - **Persistencia (referencia):** repite el último valor observado de la ventana en todo el horizonte.
+
+### Arquitecturas e hiperparámetros de entrenamiento
+
+Todos los modelos producen $20$ salidas lineales (`Dense(20)`), se entrenan con `Adam`, pérdida `mse`, `batch_size = 32`, máximo `50` épocas y `EarlyStopping(monitor='val_loss', patience=10, restore_best_weights=True)`:
+
+1. **DNN (`11 924` parámetros):** `Input(shape=(100,))` $\to$ `Dense(64, activation='relu')` $\to$ `Dense(64, activation='relu')` $\to$ `Dense(20)`.
+2. **RNN (`5 524` parámetros):** `Input(shape=(100, 1))` $\to$ `SimpleRNN(64)` $\to$ `Dense(20)`.
+3. **LSTM (`18 196` parámetros):** `Input(shape=(100, 1))` $\to$ `LSTM(64)` $\to$ `Dense(20)`.
+4. **GRU (`14 164` parámetros):** `Input(shape=(100, 1))` $\to$ `GRU(64)` $\to$ `Dense(20)`.
+
+### Experimento 1: Señal determinista
+
+```math
+y(t) = \cos(4\pi t), \qquad t \in [-2, 2)
+```
+
+| Modelo | Parámetros | MSE Directo | RMSE Directo | MAE Directo | Mejora Directo (%) | MSE Recursivo | RMSE Recursivo | MAE Recursivo | Mejora Recursivo (%) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Persistencia | `0` | `0.011639` | `0.107882` | `0.086216` | `0.00` | `0.011639` | `0.107882` | `0.086216` | `0.00` |
+| DNN | `11 924` | `0.000038` | `0.006130` | `0.004813` | `99.68` | `0.000042` | `0.006480` | `0.005131` | `99.64` |
+| RNN | `5 524` | `0.000294` | `0.017160` | `0.012469` | `97.47` | `0.002297` | `0.047931` | `0.036997` | `80.26` |
+| LSTM | `18 196` | `0.000022` | `0.004677` | `0.003666` | `99.81` | `0.000053` | `0.007267` | `0.005848` | `99.55` |
+| GRU | `14 164` | `0.000054` | `0.007343` | `0.005852` | `99.54` | `0.001910` | `0.043703` | `0.032885` | `83.59` |
+
+### Experimento 2: Señal con tendencia, estacionalidad y ruido gaussiano
+
+```math
+y(t) = 0.5t + \sin(4\pi t) + 0.5\cos(10\pi t) + \eta(t), \qquad \eta(t) \sim \mathcal{N}(0, 0.04), \quad t \in [0, 4)
+```
+
+| Modelo | Parámetros | MSE Directo | RMSE Directo | MAE Directo | Mejora Directo (%) | MSE Recursivo | RMSE Recursivo | MAE Recursivo | Mejora Recursivo (%) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Persistencia | `0` | `0.112356` | `0.335196` | `0.272132` | `0.00` | `0.112356` | `0.335196` | `0.272132` | `0.00` |
+| DNN | `11 924` | `0.074823` | `0.273538` | `0.221169` | `33.41` | `0.131191` | `0.362203` | `0.291643` | `-16.76` |
+| RNN | `5 524` | `0.111306` | `0.333625` | `0.259250` | `0.94` | `0.141377` | `0.376001` | `0.282168` | `-25.83` |
+| LSTM | `18 196` | `0.081343` | `0.285206` | `0.228017` | `27.60` | `0.104799` | `0.323727` | `0.255736` | `6.73` |
+| GRU | `14 164` | `0.087852` | `0.296399` | `0.233565` | `21.81` | `0.196262` | `0.443014` | `0.332186` | `-74.68` |
+
+### Conclusiones principales
+
+- **Señal determinista:** las cuatro arquitecturas superaron ampliamente a la persistencia en ambas estrategias; **LSTM** obtuvo el menor MSE en predicción directa (`0.000022`, mejora del `99.81 %`) y **DNN** logró el menor MSE en predicción recursiva (`0.000042`, mejora del `99.64 %`).
+- **Señal con tendencia, estacionalidad y ruido:** la predicción directa superó consistentemente a la recursiva en todas las arquitecturas. **DNN** alcanzó la mayor reducción de MSE en modo directo (`33.41 %`, `MSE = 0.074823`), mientras que **LSTM** fue la única arquitectura que superó a la persistencia en predicción recursiva (`6.73 %`, `MSE = 0.104799`).
+- **Propagación del error y ruido:** reutilizar predicciones como entradas en modo recursivo amplifica el error a lo largo del horizonte, y el ruido independiente ($`\sigma^2 = 0.04`$) acota la capacidad predictiva alcanzable sobre observaciones futuras.
