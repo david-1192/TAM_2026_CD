@@ -20,7 +20,6 @@ from src.agente_retie import (
     MAX_RESULTS,
     NO_EVIDENCE,
     PDF_LIMIT_MB,
-    PREGUNTAS_EJEMPLO_RETIE,
     EstadoOllama,
     MultiBookRetieChat,
     answer_question_con_diagnostico,
@@ -33,7 +32,6 @@ from src.agente_retie import (
 KEY_MULTI_CHAT = "retie_multi_chat"
 KEY_HISTORIAL = "retie_historial_chat"
 KEY_ESTADO_OLLAMA = "retie_estado_ollama"
-KEY_PREGUNTA_PENDIENTE = "retie_pregunta_pendiente"
 KEY_AVISOS_INDEXACION = "retie_avisos_indexacion"
 KEY_ALCANCE_MODO = "retie_alcance_modo"
 KEY_ALCANCE_LIBROS = "retie_alcance_libros"
@@ -366,7 +364,6 @@ def _render_configuracion_y_fuente(
                             )
 
                     if hubo_cambios:
-                        st.session_state.pop(KEY_PREGUNTA_PENDIENTE, None)
                         if hubo_reemplazo:
                             st.session_state[KEY_HISTORIAL] = []
                         # Mantener sincronizado el selector si estaba en modo específico
@@ -420,7 +417,6 @@ def _render_configuracion_y_fuente(
                 ):
                     retirado = multi_chat.remove_book(libro_a_retirar)
                     if retirado is not None:
-                        st.session_state.pop(KEY_PREGUNTA_PENDIENTE, None)
                         st.session_state[KEY_ALCANCE_LIBROS] = multi_chat.book_numbers()
                         st.session_state[KEY_AVISOS_INDEXACION] = [
                             (
@@ -439,7 +435,6 @@ def _render_configuracion_y_fuente(
                     multi_chat.release_all()
                     st.session_state[KEY_HISTORIAL] = []
                     st.session_state[KEY_ALCANCE_LIBROS] = []
-                    st.session_state.pop(KEY_PREGUNTA_PENDIENTE, None)
                     st.session_state[KEY_AVISOS_INDEXACION] = [
                         (
                             "info",
@@ -542,27 +537,12 @@ def _render_interfaz_conversacional(
     multi_chat: MultiBookRetieChat | None,
     ollama_url: str,
 ) -> None:
-    """Interfaz de alcance documental, ejemplos, chat interactivo, citas exactas y diagnóstico."""
+    """Interfaz de alcance documental, chat interactivo, citas exactas y diagnóstico."""
     st.markdown("#### Consulta interactiva sobre el RETIE")
 
     selected_books = _resolver_alcance_consulta(multi_chat)
     tiene_libros = multi_chat is not None and multi_chat.total_books > 0
     puede_consultar = tiene_libros and len(selected_books) > 0 and estado_ollama.listo
-
-    # Preguntas de ejemplo ejecutadas mediante el agente real (sin respuestas predefinidas)
-    st.caption(
-        "Preguntas de ejemplo (se ejecutan en tiempo real mediante el agente RAG y el arnés de control):"
-    )
-    cols_ej = st.columns(len(PREGUNTAS_EJEMPLO_RETIE), gap="small")
-    for idx, pregunta_ej in enumerate(PREGUNTAS_EJEMPLO_RETIE):
-        with cols_ej[idx]:
-            if st.button(
-                pregunta_ej,
-                key=f"retie_ej_{idx}",
-                disabled=not puede_consultar,
-                width="stretch",
-            ):
-                st.session_state[KEY_PREGUNTA_PENDIENTE] = pregunta_ej
 
     if not puede_consultar:
         if not tiene_libros:
@@ -580,11 +560,6 @@ def _render_interfaz_conversacional(
             st.warning(
                 f"Falta al menos uno de los modelos requeridos en Ollama (`{CHAT_MODEL}` o `{EMBED_MODEL}`)."
             )
-
-    # Ejecutar pregunta disparada por botón de ejemplo (si existe)
-    pregunta_pendiente: str | None = st.session_state.pop(KEY_PREGUNTA_PENDIENTE, None)
-    if pregunta_pendiente and multi_chat is not None and puede_consultar:
-        _ejecutar_consulta_retie(multi_chat, pregunta_pendiente, ollama_url, selected_books)
 
     # Entrada de chat compatible con pestañas en Streamlit
     if tiene_libros and multi_chat is not None and selected_books:
