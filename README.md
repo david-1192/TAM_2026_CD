@@ -28,16 +28,17 @@ TAM_2026/
 - [02_PARCIALES/](./02_PARCIALES/) — Evaluaciones parciales que integran demostraciones teóricas en PDF y validaciones numéricas en notebooks sobre estimadores, RKHS, MMD y alineamiento de kernels. Consultar [02_PARCIALES/README.md](./02_PARCIALES/README.md).
 - [03_TRABAJO-CLASES/](./03_TRABAJO-CLASES/) — Laboratorios y talleres en clase enfocados en la comparación entre redes neuronales densas y convolucionales, regresión con redes neuronales, predicción de series temporales (DNN, RNN, LSTM y GRU) y un agente de IA especializado en el RETIE con arquitectura RAG y arnés de control ([04_AGENTE_RETIE/](./03_TRABAJO-CLASES/04_AGENTE_RETIE/)). Consultar [03_TRABAJO-CLASES/README.md](./03_TRABAJO-CLASES/README.md) para los detalles de cada trabajo.
 - [04_PROYECTO_FINAL/](./04_PROYECTO_FINAL/) — Directorio destinado al futuro desarrollo y documentación del proyecto final del curso. Ver [04_PROYECTO_FINAL/README.md](./04_PROYECTO_FINAL/README.md).
-- [05_STREAMLIT/](./05_STREAMLIT/) — **TAM Lab**, aplicación educativa interactiva en Streamlit que integra `RED DENSA`, `RED CONVOLUCIONAL`, `REGRESION`, `SERIES TEMPORALES` y `Agente IA – RETIE`. Consultar [05_STREAMLIT/README.md](./05_STREAMLIT/README.md) para requisitos e instrucciones de ejecución.
+- [05_STREAMLIT/](./05_STREAMLIT/) — **TAM Lab**, aplicación educativa interactiva en Streamlit que integra cinco pestañas operativas: `RED DENSA`, `RED CONVOLUCIONAL`, `REGRESION`, `SERIES TEMPORALES` y `Agente IA – RETIE` (arquitectura RAG multidocumento con arnés de control sobre los libros oficiales del RETIE). Consultar [05_STREAMLIT/README.md](./05_STREAMLIT/README.md) para capacidades, resultados, requisitos e instrucciones de ejecución.
 
 ---
 
 ## Herramientas y tecnologías
 
-- **Lenguaje y notebooks:** Python 3.10+, Jupyter Notebook / JupyterLab.
+- **Lenguaje y notebooks:** Python 3.12 (compatible 3.10–3.13), Jupyter Notebook / JupyterLab.
 - **Cálculo numérico y análisis de datos:** `numpy`, `scipy`, `pandas`.
-- **Visualización:** `matplotlib`, `seaborn`.
+- **Visualización e interfaz interactiva:** `matplotlib`, `seaborn`, `altair`, `streamlit`.
 - **Aprendizaje de máquina y profundo:** `scikit-learn`, `tensorflow` / `keras`.
+- **RAG y agentes locales:** `ollama` (`qwen2.5:3b`, `nomic-embed-text`), `chromadb`, `pypdf`.
 - **Control de versiones:** Git y GitHub.
 
 ---

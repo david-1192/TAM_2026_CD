@@ -78,7 +78,7 @@ La aplicación toma como referencia los cuadernos ubicados en `../03_TRABAJO-CLA
 | `RED CONVOLUCIONAL` | [RED_DENSA_CONVOLUCIONAL.ipynb](../03_TRABAJO-CLASES/RED_DENSA_CONVOLUCIONAL.ipynb) | **Implementada (inferencia real en CPU + comparativa DNN/CNN)** | `models/red_convolucional/modelo_convolucional.keras`, `results/history_conv.json`, `results/history_dense.json`, `results/metricas_clasificacion.csv` |
 | `REGRESION` | [REGRESION.ipynb](../03_TRABAJO-CLASES/REGRESION.ipynb) | **Implementada (inferencia real en CPU: lineal y coseno)** | `models/regresion/model_{lineal,coseno}.keras`, `results/history_regresion_*.json`, `results/predicciones_regresion_*.npz`, `results/metricas_regresion.csv`, `results/config_regresion.json` |
 | `SERIES TEMPORALES` | [PREDICCION_SERIES_TEMPORALES.ipynb](../03_TRABAJO-CLASES/PREDICCION_SERIES_TEMPORALES.ipynb) | **Implementada (inferencia real en CPU: directa y recursiva)** | `models/series_temporales/model_{determinista,compleja}_{DNN,RNN,LSTM,GRU}.keras`, `results/history_{determinista,compleja}.json`, `results/datos_{determinista,compleja}.npz`, `results/metricas_series_temporales.csv`, `results/config_series_temporales.json` |
-| `Agente IA – RETIE` | [Agente_RETIE_Colab.ipynb](../03_TRABAJO-CLASES/04_AGENTE_RETIE/Agente_RETIE_Colab.ipynb) | **Implementada (RAG con ChromaDB + Ollama `qwen2.5:3b` + arnés de control)** | PDF oficial del Libro 1 del RETIE cargado por el usuario y servidor `Ollama` (`qwen2.5:3b`, `nomic-embed-text`) |
+| `Agente IA – RETIE` | [Agente_RETIE_Colab.ipynb](../03_TRABAJO-CLASES/04_AGENTE_RETIE/Agente_RETIE_Colab.ipynb) | **Implementada (RAG multidocumento 1–4 libros con ChromaDB + Ollama `qwen2.5:3b` + arnés de control)** | PDFs oficiales de los Libros 1 a 4 del RETIE (Resolución 40117 de 2024) cargados por el usuario y servidor local `Ollama` (`qwen2.5:3b`, `nomic-embed-text`) |
 
 ## Implementación de las pestañas RED DENSA y RED CONVOLUCIONAL
 
@@ -110,12 +110,82 @@ El módulo [modules/series_temporales.py](./modules/series_temporales.py) y su l
 
 ## Implementación de la pestaña Agente IA – RETIE
 
-El módulo [modules/agentes_chatbot.py](./modules/agentes_chatbot.py) y su lógica computacional en [src/agente_retie.py](./src/agente_retie.py) integran en TAM Lab el agente documental de [03_TRABAJO-CLASES/04_AGENTE_RETIE/Agente_RETIE_Colab.ipynb](../03_TRABAJO-CLASES/04_AGENTE_RETIE/Agente_RETIE_Colab.ipynb) (documentación detallada en [04_AGENTE_RETIE/README.md](../03_TRABAJO-CLASES/04_AGENTE_RETIE/README.md)):
+El módulo [modules/agentes_chatbot.py](./modules/agentes_chatbot.py) y su lógica computacional en [src/agente_retie.py](./src/agente_retie.py) evolucionan el prototipo original de [03_TRABAJO-CLASES/04_AGENTE_RETIE/Agente_RETIE_Colab.ipynb](../03_TRABAJO-CLASES/04_AGENTE_RETIE/Agente_RETIE_Colab.ipynb) hacia una **versión estable con arquitectura RAG multidocumento y arnés de control** ejecutada completamente en local.
 
-- **Restricción temática y fuente documental:** acepta exclusivamente el PDF del **Libro 1: Disposiciones Generales del RETIE (Resolución 40117 de 2024)** con validación orientativa de portada, sin usar fuentes externas ni búsquedas en Internet.
-- **Arquitectura RAG y aislamiento por sesión:** segmenta el texto con `pypdf` (`1000` caracteres, solapamiento `150`), genera embeddings de `768` dimensiones con `nomic-embed-text` vía `Ollama`, construye un índice efímero aislado por sesión en `ChromaDB` (distancia coseno, `Top-K = 4`) y evita reindexar el mismo documento mediante su huella `SHA-256`.
-- **Arnés de control permanente:** utiliza `qwen2.5:3b` mediante `Ollama` (`temperature = 0`, `seed = 42`) con salida JSON estructurada estrictamente extractiva, verificación literal en Python, segunda comprobación de pertinencia, citación de páginas y abstención fija (`"No tengo información al respecto en el RETIE."`) ante preguntas fuera de alcance o sin evidencia suficiente.
-- **Interfaz conversacional y transparencia:** incorpora indicadores de estado de `Ollama` y `ChromaDB`, ficha técnica, preguntas de ejemplo ejecutadas en tiempo real, historial visual independiente por pregunta con evidencia desplegable, arquitectura desplegable y resultados experimentales reales del desarrollo.
+### Diferencia frente al cuaderno original de Colab
+
+- **Cuaderno original (`Agente_RETIE_Colab.ipynb`):** prototipo monodocumento restringido al Libro 1 del RETIE, sin carga múltiple ni caché de embeddings, con segunda verificación mediante llamada adicional a `qwen2.5:3b` que provocó sobre-abstención en las dos preguntas válidas evaluadas en Colab (documentado en [04_AGENTE_RETIE/README.md](../03_TRABAJO-CLASES/04_AGENTE_RETIE/README.md)).
+- **Implementación estable en Streamlit (`05_STREAMLIT/`):** conserva `qwen2.5:3b`, `nomic-embed-text` (768 dimensiones), `ChromaDB`, distancia coseno, `Top-K = 4` y el enfoque extractivo con abstención controlada, incorporando soporte multidocumento (1 a 4 libros simultáneos), colecciones independientes por libro, recuperación balanceada y adaptativa, caché de embeddings por huella `SHA-256`, selector de alcance documental, referencias inequívocas libro–página y verificación híbrida de literalidad y pertinencia.
+
+### Capacidades actuales verificadas en el código
+
+- **Arquitectura RAG multidocumento y procesamiento local:** todo el flujo (extracción con `pypdf`, generación de embeddings, búsqueda vectorial e inferencia) opera localmente mediante `Ollama` sin fuentes externas ni búsquedas en Internet.
+- **Modelos y parámetros:** modelo generativo local **`qwen2.5:3b`** (`temperature = 0`, `seed = 42`, `repeat_penalty = 1.08`, `num_ctx = 8192`, `num_predict = 550`, salida JSON estructurada `ANSWER_FORMAT`) y modelo de embeddings **`nomic-embed-text`** de **768 dimensiones** con prefijos asimétricos `"search_document: "` y `"search_query: "`.
+- **Carga simultánea e incremental (1 a 4 libros del RETIE):** acepta entre 1 y 4 PDFs oficiales de la Resolución 40117 de 2024 (`<= 20 MB` cada uno), permite agregar libros de forma incremental o retirar libros individuales sin afectar ni reprocesar los ya cargados.
+- **Validación individual, duplicados SHA-256 y caché de embeddings:** valida cada PDF por separado (extensión, tamaño máximo, ausencia de cifrado, identificación automática de número y título del libro y mención del RETIE / Resolución 40117); un archivo inválido es rechazado sin afectar a los libros válidos. Detecta duplicados exactos mediante huella **`SHA-256`** y mantiene una caché acotada en memoria (LRU de hasta 8 documentos) para reutilizar embeddings ya calculados.
+- **Colecciones vectoriales independientes por libro en `ChromaDB`:** `MultiBookRetieChat` usa un `EphemeralClient` aislado por sesión con colecciones independientes (`retie_b{num}_{uuid}`) en espacio coseno (`hnsw: space=cosine`), registrando 6 metadatos por fragmento (`book_number`, `book_title`, `filename`, `page`, `chunk_id`, `fingerprint`) con ventanas de `1000` caracteres y solapamiento de `150`.
+- **Recuperación semántica `Top-K = 4` y expansión adaptativa:**
+  - Con 1 libro seleccionado: recupera un pool de `12` candidatos coseno, aplica puntuación híbrida (`0.78 * (1 - dist) + 0.22 * lex_struct`) y evalúa `Top-K = 4`.
+  - Con 2 a 4 libros seleccionados: consulta cada colección independientemente y reserva en `Top-K = 4` hasta 1 cupo para el mejor candidato competitivo de cada libro (`dist <= 0.34`), evitando que libros extensos (p. ej., Libro 3 con 718 fragmentos) desplacen a libros más cortos (p. ej., Libro 1 con 158 fragmentos).
+  - **Recuperación adaptativa (Pasada 2):** si la Pasada 1 abstiene pero la distancia mínima del pool indica alta relevancia (`<= 0.30`), evalúa automáticamente una segunda pasada sobre los rangos `5–8`.
+- **Selección de alcance y consultas cruzadas:** cuando hay dos o más libros activos, el usuario puede consultar *Todos los libros cargados* o *Seleccionar libro(s) específico(s)*, habilitando consultas focalizadas o cruzadas que combinan evidencia de varios libros.
+- **Arnés de control permanente, verificación literal y citas libro–página:**
+  - Reconstruye oraciones cortadas únicamente dentro del mismo libro y página de origen.
+  - Verifica en Python la coincidencia literal (normalización Unicode con mapa de índices y alineación estricta a oración literal del PDF, mínimo 5 palabras) y valida la pertinencia pregunta–cita mediante distancia coseno del pasaje, cobertura de términos específicos (distinguiendo términos ubicuos del dominio) y rechazo de portadas o índices.
+  - Emite referencias explícitas e inequívocas en formato **`Libro X – Título, página Y`** (y prefijos `**[Libro X – Título, página Y]**` al combinar evidencia de distintos libros).
+  - Aplica abstención fija (`"No tengo información al respecto en el RETIE."`) ante preguntas externas, fuera del alcance documental seleccionado o sin respaldo suficiente, y mantiene protección contra intentos de manipulación de instrucciones (*prompt injection*).
+
+### Resultados experimentales reales
+
+Las siguientes métricas provienen de ejecuciones reales en CPU local (`Ollama` + `ChromaDB`) con los PDFs oficiales locales de **Libro 1 – Disposiciones Generales** (`43` páginas, `158` fragmentos) y **Libro 3 – Instalaciones Objeto del RETIE** (`168` páginas, `718` fragmentos).
+
+#### Indexación, memoria y reutilización por caché SHA-256
+
+| Operación medida (entorno Linux, CPU local) | Tiempo real | Observaciones verificadas |
+| :--- | :---: | :--- |
+| Indexación Libro 1 sin caché | `33.02 s` | `158` fragmentos enviados a Ollama · `VmRSS = 131.0 MB` |
+| Indexación incremental Libro 3 sobre Libro 1 sin caché | `163.16 s` | `718` fragmentos enviados solo para L3 (`0` llamadas para L1) · `VmRSS = 191.65 MB` (`211` págs., `876` fragmentos) |
+| Recarga Libro 1 / Libro 3 con caché SHA-256 (tras retiro) | `4.39 s` / `17.69 s` | `0` llamadas a Ollama · `VmRSS = 212.77 MB` |
+
+#### Resumen por evaluación (monodocumento, auditoría y multidocumento)
+
+| Evaluación | Válidas completas | Válidas parciales | Falsos rechazos | Abstenciones negativas | Falsas aceptaciones | `Hit@K` | `MRR` | Precisión refs. libro–página |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Monodocumento / regresión (`opt_v3`, 14 casos, alcance individual con L1+L3 en sesión)** | `9 / 9` | `0 / 9` | `0` | `5 / 5` | `0` | `100 %` | `0.9444` | `100 %` |
+| **Auditoría no vista (9 casos, alcance individual)** | `3 / 4` | `1 / 4` | `0` | `4 / 5` | `1` (`AUD-07`) | `100 %` | `1.0000` | `100 %` en citas válidas |
+| **Multidocumento simultánea L1 + L3 (10 casos: 7 válidas, 3 negativas)** | **`5 / 7`** | **`2 / 7`** | **`0`** | **`3 / 3`** | **`0`** | **`100 %`** | **`0.7262`** | **`100 %`** |
+
+#### Pruebas manuales registradas desde la interfaz de Streamlit (Libros 1 y 3 cargados simultáneamente)
+
+| Consulta | Referencia | Tiempo | Evaluación |
+| :--- | :--- | ---: | :--- |
+| Objeto del RETIE | Libro 1, página 3 | 64.61 s | Correcta |
+| Tensión máxima del secundario del transformador de aislamiento para piscinas | Libro 3, página 156 | 35.94 s | Correcta |
+| Densidad de flujo magnético y condiciones de cálculo | Libro 1, página 6 y Libro 3, página 16 | 70.20 s | Correcta |
+| Contacto directo e instalaciones provisionales | Libro 3, página 140 | 46.86 s | Parcial |
+| Especies de delfines | Ninguna | 12.47 s | Abstención correcta |
+
+> **Nota metodológica:** los resultados anteriores corresponden estrictamente a los bancos de evaluación ejecutados sobre los Libros 1 y 3 del RETIE y **no constituyen una garantía de funcionamiento general** frente a cualquier consulta o sobre los libros aún no probados.
+
+### Limitaciones conocidas y trabajo futuro
+
+**Limitaciones actuales:**
+
+- **Respuestas parciales en preguntas compuestas:** ciertas consultas que combinan dos subpreguntas de distintos libros pueden recuperar o seleccionar evidencia solo para una de las partes (como ocurrió en *contacto directo e instalaciones provisionales*).
+- **Posibles falsas aceptaciones por mención indirecta:** cuando un libro menciona un concepto técnico sin definirlo ni responder directamente la pregunta (p. ej., `AUD-07` sobre definición de arco eléctrico consultando únicamente Libro 3), el modelo compacto puede seleccionar esa mención.
+- **Extracción limitada de tablas en PDF:** `pypdf` extrae texto de tablas sin estructura tabular explícita, lo que puede cortar valores de celdas o unidades (observado en `AUD-02`).
+- **Latencia de inferencia en CPU local:** la ejecución de `qwen2.5:3b` y `nomic-embed-text` en CPU produce tiempos de consulta entre `~12 s` y `~70 s` (y superiores cuando se activa la Pasada 2 adaptativa), además de `~2.7 min` para indexar por primera vez un libro extenso como el Libro 3.
+- **Falta de validación experimental con PDFs reales de los Libros 2 y 4:** el sistema identifica y soporta los 4 libros oficiales, pero los PDFs reales de los Libros 2 y 4 no estuvieron disponibles localmente para evaluación empírica.
+- **Verificación literal frente a pertinencia semántica:** comprobar que una cita aparece literalmente en el PDF garantiza fidelidad textual y ausencia de invención, pero **no garantiza por sí sola** que la cita responda de manera pertinente y completa a la pregunta.
+
+**Trabajo futuro (no implementado en esta versión estable):**
+
+- Descomposición de consultas (*Query Decomposition*) para preguntas compuestas multi-libro.
+- Mejora de la recuperación y de la verificación de pertinencia semántica.
+- Optimización de tiempos de respuesta e inferencia local.
+- Extracción estructurada de tablas desde los PDFs normativos.
+- Evaluación experimental con los cuatro libros oficiales del RETIE cargados simultáneamente.
+- Ampliación del banco de preguntas de evaluación y casos límite.
 
 ### Requisitos de ejecución y despliegue de Ollama
 
@@ -137,13 +207,14 @@ La dirección del servidor Ollama es configurable sin publicar credenciales en e
 
 ## Instalación del entorno virtual
 
-El entorno virtual independiente reside en `05_STREAMLIT/.venv` utilizando **Python 3.12**, `uv` e inferencia exclusiva en **CPU** (sin CUDA):
+El entorno virtual independiente reside en `05_STREAMLIT/.venv` utilizando **Python 3.12 (64 bits)** e inferencia exclusiva en **CPU** (sin CUDA):
 
 ```bash
-cd /home/davidpc/home/davidpc/TAM_2026/05_STREAMLIT
-uv venv --python 3.12 .venv
+cd 05_STREAMLIT
+python3.12 -m venv .venv
 source .venv/bin/activate
-uv pip install -r requirements.txt
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 ```
 
 Las dependencias principales verificadas son `streamlit==1.68.0`, `tensorflow-cpu==2.21.0`, `keras==3.13.2`, `altair==6.3.0`, `numpy==2.5.5`, `pandas==3.1.2`, `pillow==13.0.0`, `pypdf==7.2.0` y `chromadb==1.5.9`.
@@ -151,7 +222,9 @@ Las dependencias principales verificadas son `streamlit==1.68.0`, `tensorflow-cp
 ## Ejecución de la aplicación
 
 ```bash
-cd /home/davidpc/home/davidpc/TAM_2026/05_STREAMLIT
+cd 05_STREAMLIT
 source .venv/bin/activate
 python -m streamlit run app.py
 ```
+
+Para distribución autónoma en Windows y Linux sin clonar todo el repositorio, se genera el paquete portable `TAM_Lab_Streamlit.zip` en la raíz del proyecto (excluido de Git mediante `.gitignore`), que incluye los scripts `iniciar_windows.bat` e `iniciar_linux.sh` junto con los modelos y resultados requeridos por las cinco pestañas.

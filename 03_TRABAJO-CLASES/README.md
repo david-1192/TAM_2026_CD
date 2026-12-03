@@ -11,7 +11,7 @@ Documentación detallada de los laboratorios prácticos, talleres en clase y exp
 | [RED_DENSA_CONVOLUCIONAL.ipynb](./RED_DENSA_CONVOLUCIONAL.ipynb) | Taller comparativo entre una Red Neuronal Densa (MLP) y una Red Neuronal Convolucional (CNN) sobre MNIST, incluyendo inferencia con imágenes externas. |
 | [REGRESION.ipynb](./REGRESION.ipynb) | Introducción práctica a la regresión con redes neuronales en TensorFlow / Keras sobre una función lineal y una señal cosenoidal. |
 | [PREDICCION_SERIES_TEMPORALES.ipynb](./PREDICCION_SERIES_TEMPORALES.ipynb) | Comparación de arquitecturas DNN, RNN, LSTM y GRU para predicción directa y recursiva de series temporales sintéticas (determinista y estocástica) frente a persistencia. |
-| [04_AGENTE_RETIE/](./04_AGENTE_RETIE/) | Agente de IA especializado en el RETIE (Libro 1, Resolución 40117 de 2024) con arquitectura RAG (`Ollama`, `qwen2.5:3b`, `nomic-embed-text`, `ChromaDB`) y arnés de control extractivo. |
+| [04_AGENTE_RETIE/](./04_AGENTE_RETIE/) | Cuaderno base en Colab del agente de IA especializado en el RETIE (Libro 1, Resolución 40117 de 2024) con arquitectura RAG (`Ollama`, `qwen2.5:3b`, `nomic-embed-text`, `ChromaDB`) y arnés de control extractivo. |
 
 ---
 
@@ -177,4 +177,4 @@ y(t) = 0.5t + \sin(4\pi t) + 0.5\cos(10\pi t) + \eta(t), \qquad \eta(t) \sim \ma
 
 Directorio asociado: [04_AGENTE_RETIE/](./04_AGENTE_RETIE/) · Cuaderno: [Agente_RETIE_Colab.ipynb](./04_AGENTE_RETIE/Agente_RETIE_Colab.ipynb).
 
-Implementa un agente de consulta normativa restringido al **Libro 1 del RETIE (Resolución 40117 de 2024)** mediante recuperación semántica en `ChromaDB` (similitud coseno, `Top-K = 4`, embeddings `nomic-embed-text`) y un arnés de control extractivo apoyado en `qwen2.5:3b` vía `Ollama`, con verificación literal, citación de páginas y abstención ante consultas fuera de alcance. Para la arquitectura, resultados experimentales y limitaciones detalladas, consultar [04_AGENTE_RETIE/README.md](./04_AGENTE_RETIE/README.md).
+Implementa en Google Colab el prototipo base del agente de consulta normativa restringido al **Libro 1 del RETIE (Resolución 40117 de 2024)** mediante recuperación semántica en `ChromaDB` (similitud coseno, `Top-K = 4`, embeddings `nomic-embed-text`) y un arnés de control extractivo apoyado en `qwen2.5:3b` vía `Ollama`, con verificación literal, citación de páginas y abstención ante consultas fuera de alcance. Para la arquitectura original y resultados del cuaderno, consultar [04_AGENTE_RETIE/README.md](./04_AGENTE_RETIE/README.md); para su evolución multidocumento (1 a 4 libros del RETIE) integrada en **TAM Lab**, ver [05_STREAMLIT/README.md](../05_STREAMLIT/README.md).
